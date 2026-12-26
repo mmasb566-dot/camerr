@@ -338,12 +338,13 @@ private fun buildUi() {
         fps = next; fpsBtn.text = "${fps}fps"; rebuild()
     }
     private fun checkFpsSupported(rate: Int): Boolean {
-        val info = currentInfo ?: return false
-        return try {
-            val caps = Recorder.getVideoCapabilities(info)
-            val ranges = caps.getSupportedFrameRateRanges(Quality.UHD)
-            ranges.any { it.contains(rate) }
-        } catch (e: Throwable) { Log.w("Camera", "fps: ${e.message}"); false }
+    val info = currentInfo ?: return false
+    return try {
+        val caps = Recorder.getVideoCapabilities(info)
+        // getSupportedFrameRateRanges() без аргумента — возвращает список Range<Int> для всех профилей
+        val ranges = caps.getSupportedFrameRateRanges()
+        ranges.any { it.contains(rate) }
+    } catch (e: Throwable) { Log.w("Camera", "fps: ${e.message}"); false }
     }
 
     private fun refreshUi() {
@@ -483,8 +484,8 @@ private fun buildUi() {
                 .setCaptureRequestOption(CaptureRequest.CONTROL_MODE, CaptureRequest.CONTROL_MODE_OFF)
                 .setCaptureRequestOption(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.CONTROL_AE_MODE_OFF)
                 .setCaptureRequestOption(CaptureRequest.SENSOR_SENSITIVITY, proIso)
-                .setCaptureRequestOption(CaptureRequest.SENSOR_EXPOSURE_TIME, proExposure)
-                .setCaptureRequestOption(CaptureRequest.LENS_FOCUS_DISTANCE, proFocus)
+                .setCaptureRequestOption(CaptureRequest.SENSOR_EXPOSURE_TIME, proExposure.toLong())
+                .setCaptureRequestOption(CaptureRequest.LENS_FOCUS_DISTANCE, proFocus.toFloat())
                 .setCaptureRequestOption(CaptureRequest.COLOR_CORRECTION_MODE, CaptureRequest.COLOR_CORRECTION_MODE_MANUAL)
                 .setCaptureRequestOption(CaptureRequest.COLOR_CORRECTION_GAINS,
                     RggbChannelVector(proWbR, 1f, proWbB, 1f)
